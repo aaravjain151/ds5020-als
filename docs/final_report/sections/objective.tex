@@ -1,0 +1,48 @@
+%=====================================================================
+\section{The Objective After Every Step}
+\label{sec:objective}
+%=====================================================================
+\subsection*{Question 5 The objective after every step}
+%=====================================================================
+
+\textbf{What we check.} Iteration 2, Question 4 says that $J$ cannot go up after the user update and cannot go up after the movie update, because each one minimizes $J$ exactly over one block with the other block fixed. So we record $J$ after every half step, not only after every full step: $J_0$, then $J$ after the first user update, then after the first movie update, and so on, 101 values for 50 steps (Figure~\ref{fig:objective}, Table~\ref{tab:q5}).
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.95\textwidth]{objective_half_steps.png}
+  \caption{$J$ goes down after every user update (dots) and every movie update (squares), on the simulation (left) and on MovieLens (right). The vertical axis is on a log scale.}
+  \label{fig:objective}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lll}
+\hline
+ & Simulation, $k = 3$, $\lambda = 1$ & MovieLens, $k = 2$, $\lambda = 1$ \\
+\hline
+$J_0$ (random start) & 15{,}227.41 & 1{,}252{,}842.76 \\
+$J$ after 50 steps & 546.68 & 68{,}742.47 \\
+Largest change after a user update & $-1.3\times10^{-5}$ & $-17.8$ \\
+Largest change after a movie update & $-1.1\times10^{-5}$ & $-17.4$ \\
+$J$ never increases & yes (100 of 100 half steps) & yes (100 of 100 half steps) \\
+Share of the total drop in step 1 & 67\% & 28\% \\
+Relative change in the last step & $4.3\times10^{-8}$ & $5.1\times10^{-4}$ \\
+\hline
+\end{tabular}
+\caption{The objective after every half step (from \texttt{src/check\_als\_steps.py}).}
+\label{tab:q5}
+\end{table}
+
+\textbf{What Figure~\ref{fig:objective} shows.} Each panel is one run of our ALS. The horizontal axis is the ALS step, and the dots and squares sit halfway and at the end of each step. The vertical axis is $J$ on a log scale, so equal heights mean equal percentage changes.
+
+\textbf{What we see.}
+\begin{itemize}
+  \item $J$ never goes up, after any of the 200 half steps. The largest change is negative in both runs, so even the smallest step is a real decrease and not rounding.
+  \item On the simulation $J$ falls fast and is flat after about 10 steps; the last step changes it by only $4.3\times10^{-8}$ of its value. Five different random starts (seeds 0 to 4) all end at $J = 546.6803$ with the same RMSE 0.1466 on the hidden cells.
+  \item On MovieLens $J$ is still going down slowly after 50 steps (by $5.1\times10^{-4}$ of its value in the last step). We checked whether this matters for the results: at $k = 2$ and $\lambda = 1$ the test RMSE is 0.9398 after 50 steps, 0.9389 after 100 and 0.9385 after 200. So 50 steps are enough for the conclusions of Question 4, and the numbers there would change only in the third decimal.
+  \item $J$ also never increases in the 12 real-data runs of Question 4 and the 6 runs of the stress test (\texttt{src/run\_real.py}, \texttt{src/check\_simulation.py}).
+\end{itemize}
+
+\textbf{Why.} Each half step solves the systems of Question 2 exactly, and each system has exactly one solution because $A$ is positive definite. The old $u_u$ is one of the vectors the update could pick, so the new $u_u$ is at least as good, and the same holds for $v_i$. $J$ is a sum of squares, so it cannot go below 0, and a sequence that never goes up and is bounded below must converge to a limit. This explains the flat tail. It does not say the limit is the global minimum of $J$, because $J$ is not convex in $U$ and $V$ together.
+
+\textbf{Conclusion.} The objective after every step behaves exactly as Iteration 2, Question 4 predicts, on both the simulation and the real data, which is a strong check that the code is right. But a falling $J$ does not mean good guesses: in the stress test with 10\% known cells $J$ still never increases while the error on the hidden cells is 1.372. $J$ measures the fit to the known ratings, and only the test error measures the guesses for the unknown ones.

@@ -1,0 +1,65 @@
+%=====================================================================
+\section{Notation and Definitions}
+\label{sec:notation}
+%=====================================================================
+
+
+We use the following notation throughout the matrix
+factorization and Alternating Least Squares (ALS) derivations.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|c|l|}
+\hline
+\textbf{Notation} & \textbf{Definition} \\
+\hline
+$R$ & User-item rating matrix \\
+$n_u$ & Number of users \\
+$n_i$ & Number of movies (items) \\
+$r_{ui}$ & Observed rating given by user $u$ to movie $i$ \\
+$\Omega$ & Set of observed user-item rating pairs \\
+$\Omega_u$ & Set of movies rated by user $u$ \\
+$|\Omega|$ & Total number of observed ratings \\
+$U$ & User latent-factor matrix in $\mathbb{R}^{n_u \times k}$ \\
+$V$ & Movie latent-factor matrix in $\mathbb{R}^{n_i \times k}$ \\
+$u_u$ & Latent-factor vector representing user $u$ \\
+$v_i$ & Latent-factor vector representing movie $i$ \\
+$k$ & Number of latent factors \\
+$\hat r_{ui}$ & Predicted rating for user $u$ and movie $i$ \\
+$\lambda$ & Regularization parameter, $\lambda > 0$ \\
+$\Omega_i$ & Set of users who rated movie $i$ \\
+$V_u$ & Matrix whose rows are $v_i^\top$ for $i\in\Omega_u$ \\
+$r_u$ & Vector of the ratings $r_{ui}$ for $i\in\Omega_u$ \\
+$U_i$ & Matrix whose rows are $u_u^\top$ for $u\in\Omega_i$ \\
+$r_i$ & Vector of the ratings $r_{ui}$ for $u\in\Omega_i$ \\
+$A_u$ & Coefficient matrix $V_u^\top V_u+\lambda I$ of the user update \\
+$\mu$ & Mean of the observed ratings \\
+$\odot$ & Entry-by-entry (Hadamard) product \\
+$M$ & Binary mask matrix indicating observed ratings \\
+$I$ & Identity matrix of appropriate dimension \\
+$\|\cdot\|_F$ & Frobenius norm \\
+$J(U,V)$ & Regularized objective function \\
+$\top$ & Matrix or vector transpose \\
+\hline
+\end{tabular}
+\caption{Notation used in matrix factorization and ALS.}
+\label{tab:notation}
+\end{table}
+
+Each user and movie latent-factor vector belongs to
+$\mathbb{R}^k$, and the predicted rating is their inner product.
+
+The rating matrix is sparse because users rate only a subset
+of available movies. The set $\Omega$ identifies all observed
+ratings, while the matrices $U$ and $V$ represent users and
+movies in a shared $k$-dimensional latent-factor space.
+
+The predicted rating is calculated using the inner product
+of the corresponding user and movie latent-factor vectors:
+\[
+\hat r_{ui} = u_u^\top v_i.
+\]
+
+The regularization parameter $\lambda$ controls the penalty
+on large latent-factor values and helps reduce overfitting.
+

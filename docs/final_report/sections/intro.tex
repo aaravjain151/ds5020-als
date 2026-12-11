@@ -1,0 +1,30 @@
+%=====================================================================
+\section{Introduction}
+%=====================================================================
+\textbf{The problem.} A recommender has to guess how much a person will like a movie they have not seen. We write the ratings as a matrix $R$ with one row per user and one column per movie. Most of its cells are empty: in MovieLens 100K only 6.3\% of the $943 \times 1{,}682$ cells are known. Recommending means filling in the empty cells.
+
+\textbf{Our question.} Can a low-rank model $R \approx UV^\top$, fitted only to the known ratings with alternating least squares (ALS), predict ratings it has never seen better than simple averages and better than a truncated SVD of a filled-in matrix?
+
+\textbf{Our answer.} Yes. On the 20{,}000 test ratings of the standard \texttt{u1} split, our ALS written from scratch reaches a test RMSE of 0.940 stars ($k = 2$, $\lambda = 1$), 9\% better than the mean of each movie (1.033) and better than the global mean (1.154) and the filled SVD (1.080). Every half step of ALS is an exact solve of a positive definite system, so the objective never increased in any run, and our own Gaussian elimination agrees with \texttt{numpy.linalg.solve} on all 2{,}805 systems we compared.
+
+\textbf{How the report is organised.} Section~\ref{sec:data} describes the data. Sections~\ref{sec:notation} to~\ref{sec:algorithm} give the notation, the assumptions, the mathematics of ALS and the algorithm with its cost. Sections~\ref{sec:example} to~\ref{sec:recs} test the method: a small example by hand, a check of our solver, a simulation with a known answer, the real data, the objective at every step and an example of recommendations. Section~\ref{sec:conclusions} gives conclusions and limitations, Section~\ref{sec:contrib} each member's contribution, and the appendix a table of every check. The project was built in three iterations, and the text refers to the course questions by iteration (Table~\ref{tab:map}).
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lll}
+\hline
+Course question & Topic & Section \\
+\hline
+Iteration 2, Questions 1 to 5 & objective, update, positive definiteness, monotone $J$, SVD & \ref{sec:methods} \\
+Iteration 3, Question 1 & small worked example & \ref{sec:example} \\
+Iteration 3, Question 2 & ALS from scratch, check against numpy & \ref{sec:scratch} \\
+Iteration 3, Questions 3 and 4 & SVD baseline, train and test error & \ref{sec:results} \\
+Iteration 3, Question 5 & objective after every step & \ref{sec:objective} \\
+\hline
+\end{tabular}
+\caption{Where each course question is answered.}
+\label{tab:map}
+\end{table}
+
+All code is in our repository (link on the title page). Every number in this report comes from a script there, and \texttt{notebooks/final.ipynb} reruns the main results in about 15 seconds.

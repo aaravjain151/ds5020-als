@@ -1,0 +1,25 @@
+%=====================================================================
+\section{Example Recommendations}
+\label{sec:recs}
+%=====================================================================
+To see what the model does for one person, we train the best model ($k = 2$, $\lambda = 1$, 50 steps, seed 0) on \texttt{u1.base} and list the five movies with the highest guess that user 1 has not rated (Table~\ref{tab:recs}). User 1 rated 135 movies in training; their five-star movies include \textit{Toy Story}, \textit{Dead Man Walking}, \textit{Mighty Aphrodite}, \textit{Mr.\ Holland's Opus} and \textit{French Twist}.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lrr}
+\hline
+Recommended movie & Guess (stars) & Ratings in training \\
+\hline
+Pather Panchali (1955) & 4.94 & 7 \\
+A Close Shave (1995) & 4.91 & 93 \\
+Casablanca (1942) & 4.84 & 195 \\
+Dr.\ Strangelove (1963) & 4.81 & 151 \\
+Wallace \& Gromit: The Best of Aardman Animation (1996) & 4.78 & 45 \\
+\hline
+\end{tabular}
+\caption{Top five recommendations for user 1 (from \texttt{notebooks/final.ipynb}).}
+\label{tab:recs}
+\end{table}
+
+\textbf{What we see.} Four of the five are well-known, highly rated films with many ratings. The first one, \textit{Pather Panchali}, has only 7 ratings in training (the median movie has 22), but they average 4.71. With so few ratings its factor $v_i$ rests on little data, and the guess can be extreme. This is the cold-start problem in a milder form, and it is the reason real systems add a bias term per movie with its own penalty, or require a minimum number of ratings before recommending a movie.

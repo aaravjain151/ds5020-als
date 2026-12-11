@@ -1,0 +1,40 @@
+%=====================================================================
+\section{Data}
+\label{sec:data}
+%=====================================================================
+
+\subsection{The real dataset MovieLens 100K}
+
+We use MovieLens 100K from GroupLens. It is a list of 100{,}000 ratings that 943 users gave to 1{,}682 movies, on a scale from 1 to 5 stars. Every user in the data rated at least 20 movies. So the dataset is small enough to run on a laptop, but it is real data from real people.
+
+Each line of the ratings file has four columns, which are user id, movie id, rating and time of the rating. All four columns are whole numbers (\texttt{int64}) and none of them has missing values. The movie file has one missing release date, an empty video release date column and 3 missing IMDb links, but we do not use these columns. So we did not need to remove any rows.
+
+\subsection{From the data to the math}
+
+We put the ratings into a matrix $R \in \mathbb{R}^{943 \times 1682}$. One row of $R$ is one user, one column is one movie, and one entry $r_{ui}$ is the number of stars user $u$ gave to movie $i$. If user $u$ did not rate movie $i$, the entry is unknown (it is not zero, we simply do not know it). The set of pairs $(u,i)$ with a known rating is called $\Omega$, and $|\Omega| = 100{,}000$. So the math in the next sections works only with the entries in $\Omega$ and tries to guess all the others.
+
+\subsection{What the data looks like}
+
+Only 6.3\% of the cells of $R$ have a rating (100{,}000 out of $943 \times 1682 = 1{,}586{,}126$). This means that 93.7\% of the matrix is empty, and guessing these empty cells is exactly the job of our method. So the data matches the problem, which is a big matrix with most values missing.
+
+Figure~\ref{fig:counts} shows how often each star value is given. People give 4 stars most often (34{,}174 times) and 1 star least often (6{,}110 times). The mean rating is 3.53 and the variance is 1.27. So a method that always guesses 3.53 is a natural simple baseline, and our method must do better than it.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.55\textwidth]{rating_counts.png}
+  \caption{Number of ratings for each star value.}
+  \label{fig:counts}
+\end{figure}
+
+Figure~\ref{fig:spread} shows that the ratings are not spread evenly. A typical (median) user rated 65 movies, but the most active user rated 737. A typical movie has 27 ratings, but 141 movies have only one rating. So for many movies we have very little information, and the guesses for these movies will be less reliable than for popular ones.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.9\textwidth]{ratings_per_user_and_movie.png}
+  \caption{Number of ratings per user on the left and per movie on the right.}
+  \label{fig:spread}
+\end{figure}
+
+\subsection{Train and test split}
+
+To measure how good our guesses are, we need ratings that the method never saw. MovieLens gives a ready split, \texttt{u1.base} with 80{,}000 ratings for training and \texttt{u1.test} with 20{,}000 ratings for testing. We will use this split in Iteration 3, because the instructions ask all teams to use it. So our test error can be compared with the other teams.

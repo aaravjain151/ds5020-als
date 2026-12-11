@@ -1,0 +1,21 @@
+%=====================================================================
+\section{Conclusions and Limitations}
+\label{sec:conclusions}
+%=====================================================================
+\textbf{Conclusions.}
+\begin{itemize}
+  \item A low-rank model fitted only to the known ratings beats simple averages. On 20{,}000 ratings it never saw, ALS has test RMSE 0.940, so a typical guess is off by about one star, 9\% better than the movie mean (1.033) and better than the global mean (1.154) and the filled SVD (1.080).
+  \item The mathematics holds in practice. Each half step solves positive definite systems exactly, so $J$ never increased in any of the 200 half steps we recorded, nor in the 18 other runs. Because the systems are positive definite, our elimination needs no row swaps, and it matches the library on all 2{,}805 systems.
+  \item The low-rank assumption holds on MovieLens: $k = 2$ gives the best test error. Larger $k$ overfits unless the penalty is large ($k = 20$, $\lambda = 0.1$: train 0.470, test 1.539), and with $\lambda = 10$ every $k$ beats the movie mean.
+  \item A falling objective does not mean good guesses. In the stress test with 10\% known cells, $J$ still never increases, but the error on the hidden cells is 1.372, no better than the filled SVD. $J$ measures the fit to the known ratings; only the test error measures the guesses.
+\end{itemize}
+
+\textbf{Limitations and next steps.}
+\begin{itemize}
+  \item \textbf{Model choice on the test set.} We chose $k$ and $\lambda$ by test RMSE, so 0.940 is slightly optimistic. A validation part of \texttt{u1.base} should choose them, with \texttt{u1.test} used once. All seven settings that beat the movie mean lie between 0.940 and 0.998, so the main conclusion does not depend on this choice.
+  \item \textbf{Cold start.} The 32 test movies with no training rating get $v_i = 0$ and a guess of 0 stars. Falling back to the movie or global mean would fix this.
+  \item \textbf{No bias terms.} Users who rate everything low and movies that everyone likes must be absorbed by the factors. Adding $\mu + b_u + b_i$ to $u_u^\top v_i$ is the standard improvement.
+  \item \textbf{Local minima.} $J$ is not convex in $U$ and $V$ together, so ALS may stop at a local minimum. On the simulation five random starts reach the same $J$ (546.68); we have not tested this on MovieLens.
+  \item \textbf{Sparse users and speed.} The method breaks down below about 20\% known cells in the simulation, and our Python loop solves 2{,}625 small systems per step, which could be vectorised or run in parallel.
+  \item \textbf{Missing at random.} People mostly rate movies they expect to like, so the known ratings are not a random sample; our error on unseen movies may be optimistic for movies a user would never choose.
+\end{itemize}

@@ -1,0 +1,92 @@
+%=====================================================================
+\section{Assumptions and Their Limitations}
+%=====================================================================
+
+
+Our matrix factorization and ALS approach relies on several
+assumptions. These include modeling assumptions and
+algorithmic conditions required for the mathematical
+properties discussed below. These assumptions make the mathematical
+optimization tractable, but violations can affect prediction
+quality and convergence.
+
+\textbf{Assumption 1: Low-rank structure.}
+
+We assume that user preferences and movie characteristics
+can be represented using a relatively small number $k$ of
+latent factors. Thus, the rating matrix can be approximated by
+\[
+R \approx UV^\top.
+\]
+
+If the underlying preferences cannot be represented well
+using a low-rank structure, the model may fail to capture
+important differences between users and movies. This can
+lead to higher prediction errors.
+
+\textbf{Assumption 2: Observed ratings are meaningful.}
+
+We assume that the ratings in $\Omega$ accurately represent
+the preferences expressed by users.
+
+If ratings contain errors, inconsistent judgments, or
+unusual behavior, the model may learn misleading latent
+factors and produce less reliable predictions.
+
+\textbf{Assumption 3: Missing ratings are treated as unknown.}
+
+We assume that an unobserved rating does not represent a
+rating of zero. Therefore, the objective function considers
+only pairs in $\Omega$:
+\[
+\sum_{(u,i)\in\Omega}
+(r_{ui}-u_u^\top v_i)^2.
+\]
+
+If missing ratings are incorrectly treated as actual zero
+ratings, the model will learn from values that users never
+provided. This can introduce substantial prediction bias.
+
+\textbf{Assumption 4: Squared error is an appropriate loss.}
+
+We use squared error to measure the difference between
+observed and predicted ratings.
+
+This gives larger errors greater influence on the objective.
+If the dataset contains extreme or unreliable ratings,
+squared error can make the model sensitive to those values.
+
+\textbf{Assumption 5: Regularization controls model complexity.}
+
+We assume that $\lambda>0$ provides an appropriate penalty
+on large latent-factor values:
+\[
+\lambda(\|U\|_F^2+\|V\|_F^2).
+\]
+
+If $\lambda$ is too small, the model may overfit the observed
+ratings. If it is too large, the model may underfit and fail
+to capture meaningful user preferences.
+
+\textbf{Assumption 6: Ratings are missing at random.}
+
+We assume that which movies a user rates does not depend on the
+rating the user would give. Then the ratings in $\Omega$ are a
+fair sample of all ratings, and an error that is small on
+$\Omega$ is also small on the missing entries.
+
+In practice people mostly watch and rate movies they expect to
+like, which is one reason the mean rating (3.53) is above the
+middle of the scale (3). If
+this assumption fails, the model learns from a sample that is
+too positive, and its predictions for unseen movies are too high.
+
+\textbf{Assumption 7 (algorithmic condition): Each ALS subproblem is solved exactly.}
+
+During an ALS iteration, we hold one factor matrix fixed
+while optimizing the other. We assume that each resulting
+least-squares subproblem is solved exactly.
+
+If the updates are approximate or implemented incorrectly,
+the objective function may not decrease at every iteration.
+

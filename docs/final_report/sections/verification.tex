@@ -1,0 +1,34 @@
+%=====================================================================
+\section{Verification Table}
+\label{sec:verify}
+%=====================================================================
+
+% rows for the simulation and the real data
+
+\begin{table}[h]
+\centering
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllll}
+\hline
+Data & Quantity & Compared with & Difference & Pass? \\
+\hline
+Simulation & $UV^\top$, hidden cells & $R_{\text{true}}$ & RMSE $= 0.147$ & yes \\
+Small example & $U^{(1)}, V^{(1)}$ from \texttt{methods.py} & exact fractions & $\max|\cdot| = 0$ & yes \\
+Small example & $J$ after the movie update & $J$ after the user update (39) & $212/7 \approx 30.29$ & yes \\
+Simulation & $UV^\top$ & ALS with numpy solve & $\max|\cdot| = 7.1\times10^{-15}$ & yes \\
+Simulation & all 180 systems of one step & numpy solve & $\max|\cdot| = 8.9\times10^{-16}$ & yes \\
+Simulation & $J$ after each of 100 half steps & never increases & largest change $-1.1\times10^{-5}$ & yes \\
+Simulation & largest step of $J$ & $\le 0$ & $-2.4\times10^{-5}$ & yes \\
+Simulation & filled SVD, hidden cells & ALS (0.147) & RMSE $= 1.394$ & yes \\
+Stress test (10\% known) & $UV^\top$, hidden cells & $R_{\text{true}}$ & RMSE $= 1.372$ & fails \\
+Real data & $UV^\top$ & ALS with numpy solve & $\max|\cdot| = 1.3\times10^{-13}$ & yes \\
+Real data & all 2{,}625 systems of one step & numpy solve & $\max|\cdot| = 5.0\times10^{-15}$ & yes \\
+Real data & $J$ after each of 100 half steps & never increases & largest change $-17.4$ & yes \\
+Real data & test RMSE & movie mean (1.033) & 0.940 & yes \\
+Real data (12 runs) & largest step of $J$ & $\le 10^{-9}$ & 12 of 12 & yes \\
+\hline
+\end{tabular}}
+\caption{Verification table for the simulation and the real data.}
+\label{tab:verify}
+\end{table}

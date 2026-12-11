@@ -1,0 +1,32 @@
+%=====================================================================
+\section{Real Data}
+%=====================================================================
+
+
+\subsection{Cleaning and split}
+
+We use the split that MovieLens provides, \texttt{u1.base} for training and \texttt{u1.test} for testing, as the instructions ask. Table~\ref{tab:clean} lists every step.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{ll}
+\hline
+Step & Number \\
+\hline
+Ratings in \texttt{u1.base} (train) & 80{,}000 \\
+Ratings in \texttt{u1.test} (test) & 20{,}000 \\
+Rows removed & 0 \\
+Cells that are in both train and test & 0 \\
+Size of both matrices & $943 \times 1682$ \\
+Transformations of the ratings & none (stars 1 to 5 as given) \\
+Users with no train rating & 0 \\
+Fewest train ratings for one user & 4 \\
+Movies with no train rating & 32 \\
+Test ratings on these 32 movies & 32 \\
+\hline
+\end{tabular}
+\caption{Cleaning steps and the split (from \texttt{src/run\_real.py}).}
+\label{tab:clean}
+\end{table}
+
+For the 32 movies with no train rating the system for $v_i$ is $\lambda I\, v_i = 0$, so $v_i = 0$ and the guess is 0 stars. We keep these 32 test ratings, because removing them would make our error look better than it is. They are 0.16\% of the test set.
